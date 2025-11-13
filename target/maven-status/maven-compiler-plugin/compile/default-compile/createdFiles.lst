@@ -1,0 +1,6 @@
+com\bank\uploadapi\controller\FileController.class
+com\bank\uploadapi\entity\FileMetadata.class
+com\bank\uploadapi\FileUploadApiApplication.class
+com\bank\uploadapi\util\CryptoUtil.class
+com\bank\uploadapi\service\FileService.class
+com\bank\uploadapi\repository\FileMetadataRepository.class
