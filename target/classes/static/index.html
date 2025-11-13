@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>File Upload & CSV Preview</title>
+    <style>
+        body {
+          font-family: 'Segoe UI', Arial, sans-serif;
+          background-color: #fff7f0;
+          padding: 40px;
+        }
+        .container {
+          max-width: 800px;
+          margin: auto;
+          background: #fff;
+          border-radius: 12px;
+          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+          padding: 25px 30px;
+        }
+        h1 {
+          text-align: center;
+          color: #f25c05;
+          margin-bottom: 20px;
+        }
+        label {
+          font-weight: bold;
+          display: block;
+          margin-top: 15px;
+        }
+        select, input[type=file] {
+          width: 100%;
+          padding: 10px;
+          border-radius: 6px;
+          border: 1px solid #ccc;
+          margin-top: 8px;
+        }
+        .buttons {
+          display: flex;
+          justify-content: space-between;
+          margin-top: 20px;
+          gap: 10px;
+        }
+        button {
+          flex: 1;
+          padding: 10px 16px;
+          border: none;
+          border-radius: 8px;
+          font-weight: bold;
+          color: #fff;
+          cursor: pointer;
+          transition: 0.3s;
+        }
+        button.upload { background-color: #f25c05; }
+        button.upload:hover { background-color: #d14a03; }
+        button.refresh { background-color: #ff944d; }
+        button.refresh:hover { background-color: #e97f3a; }
+        button.download { background-color: #009688; }
+        button.download:hover { background-color: #00796b; }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 25px;
+          display: none;
+        }
+        th {
+          background: #f25c05;
+          color: #fff;
+          padding: 10px;
+          text-align: left;
+        }
+        td {
+          padding: 8px;
+          border-bottom: 1px solid #eee;
+        }
+        .info-box {
+          background: #fce5cd;
+          border-radius: 10px;
+          padding: 10px;
+          margin-top: 20px;
+          display: none;
+        }
+        .tag {
+          display: inline-block;
+          background: #ffe6cc;
+          padding: 6px 10px;
+          border-radius: 12px;
+          font-size: 13px;
+          margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>File Upload & CSV Preview</h1>
+
+    <label for="template">Select Template</label>
+    <select id="template">
+        <option value="payments">Payments</option>
+        <option value="invoice">Invoice</option>
+        <option value="transactions">Transactions</option>
+    </select>
+
+    <label for="fileInput">Choose CSV File</label>
+    <input id="fileInput" type="file" accept=".csv" />
+
+    <div class="buttons">
+        <button class="upload" onclick="uploadFile()">Upload</button>
+        <button class="refresh" onclick="refreshPreview()">Refresh Preview</button>
+        <button class="download" onclick="downloadFile()">Download File</button>
+    </div>
+
+    <div class="info-box" id="infoBox"></div>
+
+    <table id="previewTable">
+        <thead><tr id="tableHead"></tr></thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</div>
+
+<script>
+    const baseUrl = "http://localhost:8080/api/files";
+
+    // Upload CSV file
+    async function uploadFile() {
+      const fileEl = document.getElementById("fileInput");
+      const template = document.getElementById("template").value;
+
+      if (!fileEl.files.length) {
+        alert("Please select a CSV file first!");
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("file", fileEl.files[0]);
+      fd.append("template", template);
+
+      try {
+        const res = await fetch(`${baseUrl}/upload`, { method: "POST", body: fd });
+        const json = await res.json();
+        if (!res.ok) throw new Error(JSON.stringify(json));
+        alert("✅ File uploaded successfully!");
+        await refreshPreview();
+      } catch (err) {
+        console.error(err);
+        alert("Upload failed: " + err.message);
+      }
+    }
+
+    // View first 20 lines (decrypted)
+    async function refreshPreview() {
+      const template = document.getElementById("template").value;
+      try {
+        const res = await fetch(`${baseUrl}/view/${template}`);
+        if (!res.ok) throw new Error(await res.text());
+        const lines = await res.json();
+
+        if (!Array.isArray(lines) || lines.length === 0) {
+          alert("No data found for this template");
+          return;
+        }
+
+        const headerRow = lines[0].split(",");
+        const tableHead = document.getElementById("tableHead");
+        const tableBody = document.getElementById("tableBody");
+        const previewTable = document.getElementById("previewTable");
+        const infoBox = document.getElementById("infoBox");
+
+        tableHead.innerHTML = "";
+        tableBody.innerHTML = "";
+
+        // Fill header
+        headerRow.forEach(h => {
+          const th = document.createElement("th");
+          th.textContent = h.trim().toUpperCase();
+          tableHead.appendChild(th);
+        });
+
+        // Fill rows
+        lines.slice(1).forEach(line => {
+          const tr = document.createElement("tr");
+          const cells = line.split(",");
+          headerRow.forEach((_, i) => {
+            const td = document.createElement("td");
+            td.textContent = (cells[i] || "").trim();
+            tr.appendChild(td);
+          });
+          tableBody.appendChild(tr);
+        });
+
+        previewTable.style.display = "table";
+        infoBox.style.display = "block";
+        infoBox.innerHTML = `
+          <span class="tag">Template: ${template}</span>
+          <span class="tag">Rows: ${lines.length - 1}</span>
+          <span class="tag">Columns: ${headerRow.length}</span>
+          <span class="tag">Last Refreshed: ${new Date().toLocaleTimeString()}</span>
+        `;
+      } catch (err) {
+        console.error(err);
+        alert("View failed: " + err.message);
+      }
+    }
+
+    // Download decrypted CSV file
+    function downloadFile() {
+      const template = document.getElementById("template").value;
+      window.open(`${baseUrl}/download/${template}`, "_blank");
+    }
+
+    // Auto load preview on start
+    window.addEventListener("load", refreshPreview);
+</script>
+</body>
+</html>

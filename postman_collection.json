@@ -1,0 +1,158 @@
+{
+  "info": {
+    "name": "SpringBoot File Upload API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Upload file (payments)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "multipart/form-data"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "template",
+              "value": "payments",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "{{sample_path}}/payments.xlsx"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/files/upload",
+          "host": [
+            "http://localhost:8080"
+          ],
+          "path": [
+            "api",
+            "files",
+            "upload"
+          ]
+        }
+      }
+    },
+    {
+      "name": "View preview (payments)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/files/view/payments",
+          "host": [
+            "http://localhost:8080"
+          ],
+          "path": [
+            "api",
+            "files",
+            "view",
+            "payments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Download file (payments)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8080/api/files/download-enc/payments",
+          "host": [
+            "http://localhost:8080"
+          ],
+          "path": [
+            "api",
+            "files",
+            "download",
+            "payments"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Upload file (invoice)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "multipart/form-data"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "template",
+              "value": "invoice",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "{{sample_path}}/invoice.xlsx"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/files/upload",
+          "host": [
+            "http://localhost:8080"
+          ],
+          "path": [
+            "api",
+            "files",
+            "upload"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Upload file (transactions)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "multipart/form-data"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "template",
+              "value": "transactions",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "{{sample_path}}/transactions.xlsx"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/files/upload",
+          "host": [
+            "http://localhost:8080"
+          ],
+          "path": [
+            "api",
+            "files",
+            "upload"
+          ]
+        }
+      }
+    }
+  ]
+}
